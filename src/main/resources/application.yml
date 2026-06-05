@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: socrates-study
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/socrates_study?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      initialization-fail-timeout: 0
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password:
+      database: 0
+      timeout: 5s
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+mybatis-flex:
+  mapper-locations:
+    - classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      defaultCircuitBreaker:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+  ratelimiter:
+    instances:
+      defaultRateLimiter:
+        limit-for-period: 20
+        limit-refresh-period: 1s
+        timeout-duration: 0s
+
+app:
+  ai:
+    enabled: ${AI_ENABLED:false}
+    learning-plan-enabled: ${AI_LEARNING_PLAN_ENABLED:false}
+    discussion-enabled: ${AI_DISCUSSION_ENABLED:false}
+    resource-enabled: ${AI_RESOURCE_ENABLED:false}
+    resource-review-enabled: ${AI_RESOURCE_REVIEW_ENABLED:false}
+    exercise-enabled: ${AI_EXERCISE_ENABLED:false}
+    reflection-enabled: ${AI_REFLECTION_ENABLED:false}
+    provider: ${AI_PROVIDER:deepseek}
+    temperature: ${AI_TEMPERATURE:0.2}
+    timeout-seconds: ${AI_TIMEOUT:10}
+    max-retries: ${AI_MAX_RETRIES:1}
+    fallback-enabled: ${AI_FALLBACK_ENABLED:true}
+    deepseek:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1}
+      api-key: ${DEEPSEEK_API_KEY:}
+      model: ${DEEPSEEK_MODEL:deepseek-v4-pro}
+    kimi:
+      base-url: ${KIMI_BASE_URL:https://api.moonshot.cn/v1}
+      api-key: ${KIMI_API_KEY:}
+      model: ${KIMI_MODEL:kimi-2.5}
+  jwt:
+    issuer: socrates-study
+    secret: change-this-jwt-secret-in-local-env
+    expire-seconds: 7200
+  sse:
+    default-timeout-millis: 1800000
+  oss:
+    endpoint: ${ALIYUN_ENDPOINT:}
+    access-key-id: ${ALIYUN_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET:}
+    bucket-name: ${ALIYUN_BUCKET_NAME:}

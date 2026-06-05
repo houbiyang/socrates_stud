@@ -1,0 +1,7 @@
+.env
+.idea/
+.m2/
+*.log
+target/
+frontend/dist/
+frontend/node_modules/
